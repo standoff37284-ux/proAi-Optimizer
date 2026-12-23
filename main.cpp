@@ -1,11 +1,13 @@
 #define UNICODE
 #define _UNICODE
 #define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
 #include <icmpapi.h>
 #include <windows.h>
+#include <shellapi.h>
 #include <objidl.h>
 #include <gdiplus.h>
 #include <psapi.h>
@@ -13,10 +15,6 @@
 #include <shlobj.h>
 #include <commdlg.h>
 #include <string>
-#include <vector>
-#include <thread>
-#include <atomic>
-#include <fstream>
 #include <sstream>
 #include <cmath>
 #include <algorithm>

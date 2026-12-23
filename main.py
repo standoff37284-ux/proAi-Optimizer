@@ -95,9 +95,9 @@ HTML_UI = r"""<!DOCTYPE html>
     background: #101324; border: 1px solid rgba(0, 240, 255, 0.22);
     border-radius: 16px; padding: 14px 16px;
   }
-  .m-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .mlbl { font-size: 12px; color: #94A3B8; font-weight: 700; }
-  .mval { font-size: 20px; font-weight: 800; color: #00F0FF; }
+  .m-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+  .mlbl { font-size: 11.5px; color: #94A3B8; font-weight: 700; white-space: nowrap; }
+  .mval { font-size: 19px; font-weight: 800; color: #00F0FF; white-space: nowrap; }
   .bar-bg { width: 100%; height: 6px; border-radius: 6px; background: #1B203A; overflow: hidden; }
   .bar-fill { height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #00F0FF, #A855F7); transition: width 0.4s; }
   .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -385,7 +385,7 @@ HTML_UI = r"""<!DOCTYPE html>
 
     <div class="status-bar">
       <span id="status">Готов к работе</span>
-      <span style="color:#94A3B8;">proAi Optimizer · v2.0</span>
+      <span style="color:#94A3B8;">proAi Optimizer · v2.1</span>
     </div>
   </div>
 </div>
@@ -424,7 +424,8 @@ HTML_UI = r"""<!DOCTYPE html>
   async function cleanJunk() {
     setStatus('Очистка системы...');
     const res = await pywebview.api.clean_junk();
-    document.getElementById('junk-size').textContent = '0.0 МБ';
+    const left = await pywebview.api.scan_junk();
+    document.getElementById('junk-size').textContent = left + ' МБ';
     setStatus(res);
   }
 
@@ -486,7 +487,7 @@ class OptimizerApi:
         subprocess.run(cmd, shell=True, creationflags=0x08000000, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def get_metrics(self):
-        cpu = int(psutil.cpu_percent(interval=None))
+        cpu = int(psutil.cpu_percent(interval=0.15))
         ram = int(psutil.virtual_memory().percent)
         du = psutil.disk_usage("C:\\")
         disk = round(du.free / (1024 ** 3), 1)
@@ -618,13 +619,17 @@ class OptimizerApi:
         return "Готово"
 
     def get_junk_dirs(self):
-        dirs = [os.environ.get("TEMP", ""), r"C:\Windows\Temp", r"C:\Windows\Prefetch"]
+        user_temp = os.path.expandvars(r"%LOCALAPPDATA%\Temp")
+        dirs = [user_temp, r"C:\Windows\Temp", r"C:\Windows\Prefetch"]
         return [d for d in dirs if d and os.path.exists(d)]
 
     def scan_junk(self):
         total = 0
+        meipass = getattr(sys, "_MEIPASS", "")
         for d in self.get_junk_dirs():
             for root, _, files in os.walk(d):
+                if meipass and root.startswith(meipass):
+                    continue
                 for f in files:
                     try:
                         total += os.path.getsize(os.path.join(root, f))
@@ -634,19 +639,28 @@ class OptimizerApi:
 
     def clean_junk(self):
         freed = 0
+        meipass = getattr(sys, "_MEIPASS", "")
         for d in self.get_junk_dirs():
-            for item in os.listdir(d):
-                p = os.path.join(d, item)
-                try:
-                    if os.path.isfile(p) or os.path.islink(p):
-                        sz = os.path.getsize(p)
-                        os.unlink(p)
+            for root, dirs, files in os.walk(d, topdown=False):
+                if meipass and root.startswith(meipass):
+                    continue
+                for f in files:
+                    fp = os.path.join(root, f)
+                    try:
+                        sz = os.path.getsize(fp)
+                        os.unlink(fp)
                         freed += sz
-                    elif os.path.isdir(p):
-                        shutil.rmtree(p, ignore_errors=True)
-                except Exception:
-                    pass
-        return f"Очищено ~{round(freed / (1024 * 1024), 1)} МБ мусора!"
+                    except Exception:
+                        pass
+                for sub in dirs:
+                    sp = os.path.join(root, sub)
+                    if meipass and sp.startswith(meipass):
+                        continue
+                    try:
+                        os.rmdir(sp)
+                    except Exception:
+                        pass
+        return f"Очистка завершена! Освобождено {round(freed / (1024 * 1024), 1)} МБ"
 
     def minimize(self):
         if self.window:

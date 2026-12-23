@@ -39,363 +39,390 @@ HTML_UI = r"""<!DOCTYPE html>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #07080F; color: #F8FAFC; }
-  .window {
-    position: relative; width: 100%; height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.32) 0%, transparent 45%),
-                radial-gradient(circle at 88% 90%, rgba(0, 240, 255, 0.25) 0%, transparent 50%),
-                linear-gradient(165deg, #090A14 0%, #0E1122 55%, #07080F 100%);
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    display: flex; flex-direction: column; padding: 14px 18px 14px;
+  .app {
+    display: flex; width: 100%; height: 100%;
+    background: radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 20% 90%, rgba(0, 240, 255, 0.16) 0%, transparent 50%),
+                #080911;
+    border: 1px solid rgba(0, 240, 255, 0.3);
   }
-  .header { display: flex; justify-content: space-between; align-items: center; height: 32px; margin-bottom: 10px; }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
-  .brand span {
+  .sidebar {
+    width: 230px; background: #0C0E1B; border-right: 1px solid rgba(168, 85, 247, 0.22);
+    display: flex; flex-direction: column; padding: 20px 14px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .brand-name {
+    font-size: 18px; font-weight: 800; letter-spacing: 0.4px;
     background: linear-gradient(90deg, #00F0FF, #C084FC);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .badge-admin {
-    font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 7px;
-    background: rgba(0, 240, 255, 0.14); color: #00F0FF; border: 1px solid rgba(0, 240, 255, 0.38);
+  .admin-pill {
+    margin-top: 10px; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    background: rgba(0, 240, 255, 0.1); color: #00F0FF; border: 1px solid rgba(0, 240, 255, 0.28);
+    text-align: center;
   }
-  .win-btns { display: flex; gap: 6px; }
+  .nav { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid transparent; background: transparent; color: #94A3B8;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s;
+  }
+  .nav-btn:hover { background: rgba(255, 255, 255, 0.05); color: #F8FAFC; }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.18));
+    color: #00F0FF; border-color: rgba(0, 240, 255, 0.35);
+  }
+  .nav-btn.rust.active {
+    background: linear-gradient(90deg, rgba(249, 115, 22, 0.22), rgba(239, 68, 68, 0.18));
+    color: #FB923C; border-color: rgba(251, 146, 60, 0.4);
+  }
+  .side-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .main { flex: 1; display: flex; flex-direction: column; padding: 16px 24px 18px; overflow: hidden; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; height: 34px; margin-bottom: 14px; }
+  .page-title { font-size: 18px; font-weight: 800; color: #F8FAFC; }
+  .win-btns { display: flex; gap: 8px; }
   .wbtn {
-    width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); color: #94A3B8; cursor: pointer; font-size: 11px;
-    display: flex; align-items: center; justify-content: center; transition: 0.2s;
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14);
+    background: #131629; color: #94A3B8; cursor: pointer; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
   }
-  .wbtn:hover { background: rgba(0, 240, 255, 0.25); color: #FFF; }
+  .wbtn:hover { background: #1E2442; color: #FFF; }
   .wbtn.close:hover { background: #EF4444; border-color: #EF4444; }
-  .tabs {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px;
-    background: rgba(15, 18, 34, 0.78); padding: 4px; border-radius: 14px;
-    border: 1px solid rgba(168, 85, 247, 0.28);
-  }
-  .tab {
-    padding: 7px 2px; border-radius: 10px; border: 1px solid transparent; background: transparent;
-    color: #94A3B8; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
-  }
-  .tab:hover { color: #FFF; }
-  .tab.active {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(168, 85, 247, 0.3));
-    color: #00F0FF; border-color: rgba(0, 240, 255, 0.4); box-shadow: 0 0 12px rgba(0, 240, 255, 0.22);
-  }
-  .tab.rust.active {
-    background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(239, 68, 68, 0.28));
-    color: #FB923C; border-color: rgba(251, 146, 60, 0.45); box-shadow: 0 0 12px rgba(249, 115, 22, 0.25);
-  }
-  .page { display: none; flex-direction: column; gap: 9px; flex: 1; }
+  .page { display: none; flex-direction: column; gap: 14px; flex: 1; }
   .page.active { display: flex; }
-  .card {
-    --mx: 50%; --my: 50%; position: relative; padding: 11px 14px; border-radius: 16px;
-    background: linear-gradient(145deg, rgba(22, 26, 48, 0.72), rgba(13, 16, 30, 0.65));
-    border: 1px solid rgba(168, 85, 247, 0.26); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-  }
-  .card::before {
-    content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none; opacity: 0;
-    background: radial-gradient(180px circle at var(--mx) var(--my), rgba(0, 240, 255, 0.14), transparent 70%);
-    transition: opacity 0.2s;
-  }
-  .card:hover::before { opacity: 1; }
-  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .mbox {
-    background: rgba(10, 12, 24, 0.72); border: 1px solid rgba(0, 240, 255, 0.2);
-    border-radius: 14px; padding: 9px 6px; text-align: center;
+    background: #101324; border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 16px; padding: 14px 16px;
   }
-  .mval { font-size: 17px; font-weight: 800; color: #00F0FF; text-shadow: 0 0 10px rgba(0, 240, 255, 0.4); }
-  .mlbl { font-size: 9.5px; color: #94A3B8; margin-top: 2px; font-weight: 600; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .r-title { font-size: 12px; font-weight: 700; color: #F1F5F9; }
-  .r-desc { font-size: 10px; color: #94A3B8; margin-top: 2px; }
-  .switch { position: relative; width: 42px; height: 22px; flex-shrink: 0; cursor: pointer; }
+  .m-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .mlbl { font-size: 12px; color: #94A3B8; font-weight: 700; }
+  .mval { font-size: 20px; font-weight: 800; color: #00F0FF; }
+  .bar-bg { width: 100%; height: 6px; border-radius: 6px; background: #1B203A; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 6px; background: linear-gradient(90deg, #00F0FF, #A855F7); transition: width 0.4s; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card {
+    padding: 16px 18px; border-radius: 16px; background: #111426;
+    border: 1px solid rgba(168, 85, 247, 0.24); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card:hover { border-color: rgba(0, 240, 255, 0.45); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .r-title { font-size: 13.5px; font-weight: 700; color: #F1F5F9; }
+  .r-desc { font-size: 11.5px; color: #94A3B8; margin-top: 4px; line-height: 1.35; }
+  .switch { position: relative; width: 46px; height: 24px; flex-shrink: 0; cursor: pointer; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
-    position: absolute; inset: 0; border-radius: 22px; background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(148, 163, 184, 0.3); transition: 0.25s;
+    position: absolute; inset: 0; border-radius: 24px; background: #1C213B;
+    border: 1px solid rgba(148, 163, 184, 0.3); transition: 0.2s;
   }
   .slider:before {
-    content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px;
-    border-radius: 50%; background: #CBD5E1; transition: 0.25s;
+    content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px;
+    border-radius: 50%; background: #CBD5E1; transition: 0.2s;
   }
-  input:checked + .slider {
-    background: linear-gradient(90deg, #00F0FF, #A855F7); border-color: #00F0FF;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
-  }
-  input:checked + .slider:before { transform: translateX(20px); background: #07080F; }
+  input:checked + .slider { background: linear-gradient(90deg, #00F0FF, #A855F7); border-color: #00F0FF; }
+  input:checked + .slider:before { transform: translateX(22px); background: #07080F; }
   .nbtn {
-    width: 100%; height: 34px; border-radius: 13px; border: 1px solid rgba(0, 240, 255, 0.38);
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(168, 85, 247, 0.28));
-    color: #F8FAFC; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    width: 100%; height: 38px; border-radius: 12px; border: 1px solid rgba(0, 240, 255, 0.38);
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.24));
+    color: #F8FAFC; font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
-  .nbtn:hover { background: linear-gradient(135deg, #00F0FF, #A855F7); color: #05070E; box-shadow: 0 0 15px rgba(0, 240, 255, 0.45); }
+  .nbtn:hover { background: linear-gradient(135deg, #00F0FF, #A855F7); color: #05070E; }
   .nbtn.rust-btn {
     border-color: rgba(251, 146, 60, 0.5);
-    background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(239, 68, 68, 0.28));
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.26), rgba(239, 68, 68, 0.24));
     color: #FFEDD5;
   }
-  .nbtn.rust-btn:hover { background: linear-gradient(135deg, #F97316, #EF4444); color: #FFF; box-shadow: 0 0 16px rgba(249, 115, 22, 0.5); }
+  .nbtn.rust-btn:hover { background: linear-gradient(135deg, #F97316, #EF4444); color: #FFF; }
   .nbtn.warn { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.15); color: #FDA4AF; }
   .nbtn.warn:hover { background: #F43F5E; color: #FFF; }
   .status-bar {
-    margin-top: auto; padding: 7px 12px; border-radius: 11px;
-    background: rgba(10, 12, 24, 0.8); border: 1px solid rgba(0, 240, 255, 0.22);
-    font-size: 10.5px; color: #00F0FF; text-align: center; font-weight: 600;
+    margin-top: auto; padding: 10px 16px; border-radius: 12px;
+    background: #0D1020; border: 1px solid rgba(0, 240, 255, 0.22);
+    font-size: 12px; color: #00F0FF; font-weight: 600; display: flex; justify-content: space-between;
   }
 </style>
 </head>
 <body>
-<div class="window">
-  <div class="header pywebview-drag-region">
-    <div class="brand">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="2.3" stroke-linecap="round">
+<div class="app">
+  <div class="sidebar">
+    <div class="brand pywebview-drag-region">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00F0FF" stroke-width="2.4" stroke-linecap="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
       </svg>
-      <span>proAi Optimizer</span>
-      <div class="badge-admin" id="adm-tag">ADMIN</div>
+      <div class="brand-name">proAi Optimizer</div>
     </div>
-    <div class="win-btns">
-      <button class="wbtn" onclick="pywebview.api.minimize()">—</button>
-      <button class="wbtn close" onclick="pywebview.api.close_app()">✕</button>
-    </div>
-  </div>
+    <div class="admin-pill" id="adm-tag">ПРОВЕРКА ПРАВ...</div>
 
-  <div class="tabs">
-    <button class="tab active" onclick="openTab('fps', this)">FPS</button>
-    <button class="tab rust" onclick="openTab('rust', this)">Rust Boost</button>
-    <button class="tab" onclick="openTab('clean', this)">Очистка</button>
-    <button class="tab" onclick="openTab('sys', this)">Службы</button>
-    <button class="tab" onclick="openTab('net', this)">Сеть</button>
-  </div>
-
-  <div class="page active" id="page-fps">
-    <div class="metrics">
-      <div class="mbox"><div class="mval" id="m-cpu">0%</div><div class="mlbl">CPU</div></div>
-      <div class="mbox"><div class="mval" id="m-ram">0%</div><div class="mlbl">RAM</div></div>
-      <div class="mbox"><div class="mval" id="m-disk">0 ГБ</div><div class="mlbl">Диск C:</div></div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Максимальная производительность</div>
-          <div class="r-desc">Схема питания без парковки ядер CPU</div>
-        </div>
-        <button class="nbtn" style="width:105px;height:28px;" onclick="runAction('power')">Включить</button>
-      </div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="openTab('fps', 'FPS и Производительность', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        FPS и Игры
+      </button>
+      <button class="nav-btn rust" onclick="openTab('rust', 'Rust Boost & Input Lag', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Rust Boost
+      </button>
+      <button class="nav-btn" onclick="openTab('clean', 'Очистка системы и Кэш', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Очистка мусора
+      </button>
+      <button class="nav-btn" onclick="openTab('sys', 'Приватность и Службы', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Службы Windows
+      </button>
+      <button class="nav-btn" onclick="openTab('net', 'Сеть и Оптимизация пинга', this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        Сеть и Пинг
+      </button>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Приоритет игр (MMCSS / GPU)</div>
-          <div class="r-desc">SystemResponsiveness=0 и высокий приоритет GPU</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_mmcss" onchange="toggleTweak('mmcss', this.checked)"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Отключить Xbox Game DVR</div>
-          <div class="r-desc">Убирает фоновую запись и микрофризы</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_gamedvr" onchange="toggleTweak('gamedvr', this.checked)"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Мгновенный отклик меню (0 мс)</div>
-          <div class="r-desc">Убирает системную задержку интерфейса</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_menu" onchange="toggleTweak('menu', this.checked)"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <button class="nbtn" onclick="runAction('boost_all')">Применить весь FPS-пакет в 1 клик</button>
-  </div>
-
-  <div class="page" id="page-rust">
-    <div class="card" style="border-color: rgba(251, 146, 60, 0.38);">
-      <div class="row">
-        <div>
-          <div class="r-title" style="color:#FDBA74;">Высокий приоритет RustClient.exe</div>
-          <div class="r-desc">Фиксирует высокий приоритет CPU и I/O в реестре</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_rust_prio" onchange="toggleTweak('rust_prio', this.checked)"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Снизить Input Lag (Dynamic Tick)</div>
-          <div class="r-desc">Стабилизирует таймеры ядра Windows (bcdedit)</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_dtick" onchange="toggleTweak('dtick', this.checked)"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Очистка кэша ОЗУ (RAM Cleaner)</div>
-          <div class="r-desc">Выгружает мусор памяти против утечек в Rust</div>
-        </div>
-        <button class="nbtn rust-btn" style="width:105px;height:28px;" onclick="runAction('ram_clean')">Очистить</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Киберспорт-конфиг client.cfg</div>
-          <div class="r-desc">Автонастройка gc.buffer и FPS (с бэкапом старого)</div>
-        </div>
-        <button class="nbtn rust-btn" style="width:105px;height:28px;" onclick="runAction('rust_cfg')">Применить</button>
-      </div>
-    </div>
-  </div>
-  <div class="page" id="page-clean">
-    <div class="card" style="text-align:center; padding: 16px;">
-      <div class="mlbl">Найдено временных файлов и кэша</div>
-      <div class="mval" id="junk-size" style="font-size:26px; margin:5px 0;">0.0 МБ</div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="nbtn" onclick="scanJunk()">Сканировать</button>
-        <button class="nbtn warn" onclick="cleanJunk()">Очистить мусор</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="r-title">Безопасная очистка включает:</div>
-      <div class="r-desc" style="margin-top:5px; line-height:1.45;">
-        • Временные файлы пользователя (%TEMP%)<br>
-        • Системный кэш Windows (C:\Windows\Temp)<br>
-        • Устаревшие файлы предзагрузки (Prefetch)
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Точка восстановления системы</div>
-          <div class="r-desc">Резервный снимок Windows перед настройкой</div>
-        </div>
-        <button class="nbtn" style="width:105px;height:28px;" onclick="runAction('restore')">Создать</button>
-      </div>
+    <div class="side-footer">
+      <button class="nbtn" style="height:34px;font-size:11.5px;" onclick="runAction('restore')">Точка восстановления</button>
+      <button class="nbtn warn" style="height:34px;font-size:11.5px;" onclick="runAction('reset_all')">Сбросить все твики</button>
     </div>
   </div>
 
-  <div class="page" id="page-sys">
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Отключить телеметрию Windows</div>
-          <div class="r-desc">Останавливает службу сбора данных DiagTrack</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_telem" onchange="toggleTweak('telem', this.checked)"><span class="slider"></span></label>
+  <div class="main">
+    <div class="topbar pywebview-drag-region">
+      <div class="page-title" id="p-title">FPS и Производительность</div>
+      <div class="win-btns">
+        <button class="wbtn" onclick="pywebview.api.minimize()">—</button>
+        <button class="wbtn close" onclick="pywebview.api.close_app()">✕</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Отключить индексацию поиска</div>
-          <div class="r-desc">Снижает фоновую нагрузку на диск (WSearch)</div>
+    <div class="page active" id="page-fps">
+      <div class="metrics">
+        <div class="mbox">
+          <div class="m-top"><span class="mlbl">ПРОЦЕССОР (CPU)</span><span class="mval" id="m-cpu">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b-cpu"></div></div>
         </div>
-        <label class="switch"><input type="checkbox" id="tw_search" onchange="toggleTweak('search', this.checked)"><span class="slider"></span></label>
+        <div class="mbox">
+          <div class="m-top"><span class="mlbl">ПАМЯТЬ (RAM)</span><span class="mval" id="m-ram">0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b-ram"></div></div>
+        </div>
+        <div class="mbox">
+          <div class="m-top"><span class="mlbl">СВОБОДНО НА C:</span><span class="mval" id="m-disk">0 ГБ</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="b-disk" style="width:65%"></div></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Максимальная производительность</div>
+              <div class="r-desc">Активирует скрытую схему питания без парковки ядер CPU</div>
+            </div>
+            <button class="nbtn" style="width:105px;height:32px;" onclick="runAction('power')">Включить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Приоритет игр (MMCSS / GPU)</div>
+              <div class="r-desc">SystemResponsiveness=0 и высокий приоритет видеокарты</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_mmcss" onchange="toggleTweak('mmcss', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Отключить Xbox Game DVR</div>
+              <div class="r-desc">Убирает фоновую запись экрана и статтеры в играх</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_gamedvr" onchange="toggleTweak('gamedvr', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Мгновенный отклик меню (0 мс)</div>
+              <div class="r-desc">Убирает задержку открытия контекстных меню Windows</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_menu" onchange="toggleTweak('menu', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <button class="nbtn" style="height:42px;font-size:13.5px;" onclick="runAction('boost_all')">Применить весь игровой FPS-пакет в 1 клик</button>
+    </div>
+    <div class="page" id="page-rust">
+      <div class="grid2">
+        <div class="card" style="border-color: rgba(251, 146, 60, 0.4);">
+          <div class="row">
+            <div>
+              <div class="r-title" style="color:#FDBA74;">Высокий приоритет RustClient.exe</div>
+              <div class="r-desc">Фиксирует высокий приоритет CPU и I/O в системном реестре</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_rust_prio" onchange="toggleTweak('rust_prio', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Снизить Input Lag (Dynamic Tick)</div>
+              <div class="r-desc">Стабилизирует таймеры ядра Windows (bcdedit)</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_dtick" onchange="toggleTweak('dtick', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Очистка кэша ОЗУ (RAM Cleaner)</div>
+              <div class="r-desc">Мгновенно выгружает мусор памяти против утечек в Rust</div>
+            </div>
+            <button class="nbtn rust-btn" style="width:110px;height:32px;" onclick="runAction('ram_clean')">Очистить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Киберспорт-конфиг client.cfg</div>
+              <div class="r-desc">Оптимизирует gc.buffer и тени (с автобэкапом старого)</div>
+            </div>
+            <button class="nbtn rust-btn" style="width:110px;height:32px;" onclick="runAction('rust_cfg')">Применить</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Отключить прозрачность и рекламу</div>
-          <div class="r-desc">Убирает блюр окон и рекламный ID системы</div>
+    <div class="page" id="page-clean">
+      <div class="card" style="text-align:center; padding: 24px;">
+        <div class="mlbl">НАЙДЕНО ВРЕМЕННЫХ ФАЙЛОВ И КЭША СИСТЕМЫ</div>
+        <div class="mval" id="junk-size" style="font-size:34px; margin:8px 0;">0.0 МБ</div>
+        <div style="display:flex; gap:12px; max-width:380px; margin:10px auto 0;">
+          <button class="nbtn" onclick="scanJunk()">Сканировать заново</button>
+          <button class="nbtn warn" onclick="cleanJunk()">Очистить мусор</button>
         </div>
-        <label class="switch"><input type="checkbox" id="tw_trans" onchange="toggleTweak('trans', this.checked)"><span class="slider"></span></label>
+      </div>
+
+      <div class="card">
+        <div class="r-title">Какие разделы очищаются безопасно:</div>
+        <div class="r-desc" style="margin-top:6px; font-size:12px;">
+          • Временные файлы текущего пользователя (%TEMP%)<br>
+          • Системный кэш и логи Windows (C:\Windows\Temp)<br>
+          • Устаревшие файлы предзагрузки программ (Prefetch)
+        </div>
       </div>
     </div>
 
-    <button class="nbtn warn" onclick="runAction('reset_all')">Вернуть все настройки Windows по умолчанию</button>
+    <div class="page" id="page-sys">
+      <div class="grid2">
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Отключить телеметрию Windows</div>
+              <div class="r-desc">Останавливает службу фонового сбора данных DiagTrack</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_telem" onchange="toggleTweak('telem', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Отключить индексацию поиска</div>
+              <div class="r-desc">Снижает фоновую нагрузку на SSD / HDD (WSearch)</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_search" onchange="toggleTweak('search', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Отключить прозрачность и рекламу</div>
+              <div class="r-desc">Убирает системный блюр окон и рекламный ID</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_trans" onchange="toggleTweak('trans', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-net">
+      <div class="grid2">
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Игровой пинг (TCPNoDelay + Throttling)</div>
+              <div class="r-desc">Убирает задержку пакетов и сетевой троттлинг Windows</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="tw_tcp" onchange="toggleTweak('tcp', this.checked)"><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Очистка кэша DNS</div>
+              <div class="r-desc">Сбрасывает устаревшие маршруты (ipconfig /flushdns)</div>
+            </div>
+            <button class="nbtn" style="width:110px;height:32px;" onclick="runAction('dns')">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="r-title">Сброс сетевого стека Winsock</div>
+              <div class="r-desc">Устраняет скачки пинга и ошибки сетевых сокетов</div>
+            </div>
+            <button class="nbtn" style="width:110px;height:32px;" onclick="runAction('winsock')">Обновить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="status">Готов к работе</span>
+      <span style="color:#94A3B8;">proAi Optimizer · v2.0</span>
+    </div>
   </div>
-
-  <div class="page" id="page-net">
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Игровой пинг (TCPNoDelay + Throttling)</div>
-          <div class="r-desc">Убирает задержку пакетов и сетевой троттлинг</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="tw_tcp" onchange="toggleTweak('tcp', this.checked)"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Очистка кэша DNS</div>
-          <div class="r-desc">Сбрасывает устаревшие маршруты (flushdns)</div>
-        </div>
-        <button class="nbtn" style="width:105px;height:28px;" onclick="runAction('dns')">Сбросить</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="r-title">Сброс сетевого стека Winsock</div>
-          <div class="r-desc">Лечит скачки пинга и обрывы соединения</div>
-        </div>
-        <button class="nbtn" style="width:105px;height:28px;" onclick="runAction('winsock')">Обновить</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="status-bar" id="status">Готов к работе · proAi Optimizer</div>
 </div>
 
 <script>
-  document.querySelectorAll('.card').forEach(c => {
-    c.addEventListener('mousemove', e => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  });
-
   function setStatus(msg) { document.getElementById('status').textContent = msg; }
 
-  function openTab(id, btn) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  function openTab(id, title, btn) {
+    document.querySelectorAll('.nav-btn').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('p-title').textContent = title;
     if (id === 'clean') scanJunk();
   }
 
   async function toggleTweak(name, state) {
-    setStatus('Применение твика...');
+    setStatus('Применение параметра...');
     setStatus(await pywebview.api.set_tweak(name, state));
   }
 
   async function runAction(act) {
-    setStatus('Выполнение операции...');
+    setStatus('Выполнение команды...');
     const res = await pywebview.api.run_action(act);
     setStatus(res);
     if (act === 'reset_all' || act === 'boost_all') loadStates();
   }
 
   async function scanJunk() {
-    setStatus('Сканирование...');
+    setStatus('Сканирование временных файлов...');
     const mb = await pywebview.api.scan_junk();
     document.getElementById('junk-size').textContent = mb + ' МБ';
     setStatus('Сканирование завершено');
   }
 
   async function cleanJunk() {
-    setStatus('Очистка...');
+    setStatus('Очистка системы...');
     const res = await pywebview.api.clean_junk();
     document.getElementById('junk-size').textContent = '0.0 МБ';
     setStatus(res);
@@ -403,7 +430,8 @@ HTML_UI = r"""<!DOCTYPE html>
 
   async function loadStates() {
     const st = await pywebview.api.get_states();
-    document.getElementById('adm-tag').textContent = st.is_admin ? 'ADMIN' : 'USER MODE';
+    const tag = document.getElementById('adm-tag');
+    tag.textContent = st.is_admin ? '✓ ПРАВА АДМИНИСТРАТОРА' : '⚠ ОБЫЧНЫЙ РЕЖИМ';
     for (const [k, v] of Object.entries(st.tweaks)) {
       const el = document.getElementById('tw_' + k);
       if (el) el.checked = v;
@@ -413,14 +441,17 @@ HTML_UI = r"""<!DOCTYPE html>
   async function updateMetrics() {
     const m = await pywebview.api.get_metrics();
     document.getElementById('m-cpu').textContent = m.cpu + '%';
+    document.getElementById('b-cpu').style.width = m.cpu + '%';
     document.getElementById('m-ram').textContent = m.ram + '%';
+    document.getElementById('b-ram').style.width = m.ram + '%';
     document.getElementById('m-disk').textContent = m.disk + ' ГБ';
+    document.getElementById('b-disk').style.width = m.disk_pct + '%';
   }
 
   window.addEventListener('pywebviewready', () => {
     loadStates();
     updateMetrics();
-    setInterval(updateMetrics, 1500);
+    setInterval(updateMetrics, 2000);
   });
 </script>
 </body>
@@ -457,8 +488,9 @@ class OptimizerApi:
     def get_metrics(self):
         cpu = int(psutil.cpu_percent(interval=None))
         ram = int(psutil.virtual_memory().percent)
-        disk = round(psutil.disk_usage("C:\\").free / (1024 ** 3), 1)
-        return {"cpu": cpu, "ram": ram, "disk": disk}
+        du = psutil.disk_usage("C:\\")
+        disk = round(du.free / (1024 ** 3), 1)
+        return {"cpu": cpu, "ram": ram, "disk": disk, "disk_pct": int(du.percent)}
 
     def get_states(self):
         gamedvr = self.reg_get(winreg.HKEY_CURRENT_USER, r"System\GameConfigStore", "GameDVR_Enabled", 1) == 0
@@ -630,7 +662,7 @@ if __name__ == "__main__":
         api = OptimizerApi()
         win = webview.create_window(
             APP_NAME, html=HTML_UI, js_api=api,
-            width=450, height=560, resizable=False, frameless=True
+            width=920, height=640, resizable=False, frameless=True
         )
         api.window = win
         webview.start()

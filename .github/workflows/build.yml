@@ -1,0 +1,19 @@
+name: Build proAi Optimizer
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install pyinstaller pywebview psutil
+      - name: Build EXE
+        run: pyinstaller --noconsole --onefile --uac-admin --name proAi_Optimizer main.py
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: proAi-Optimizer-exe
+          path: dist/proAi_Optimizer.exe

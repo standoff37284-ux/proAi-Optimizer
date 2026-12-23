@@ -1,11 +1,11 @@
-name: Build proAi Optimizer C++ v3
+name: Build proAi Optimizer Gold
 on: [push]
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate App Icon
+      - name: Generate Gold Icon
         run: |
           python -c "
           import struct, zlib
@@ -17,12 +17,14 @@ jobs:
                   dx, dy = x - 31.5, y - 31.5
                   d = (dx*dx + dy*dy)**0.5
                   if d <= 30:
-                      t = x / 64.0
-                      r = int(0*(1-t) + 168*t)
-                      g = int(240*(1-t) + 85*t)
-                      b = int(255*(1-t) + 247*t)
-                      if d > 26: r, g, b = 0, 240, 255
-                      if 18 <= x <= 45 and 16 <= y <= 48 and abs((x-32)+(y-32)*0.4) < 5: r, g, b = 255, 255, 255
+                      r, g, b = 14, 13, 18
+                      if d > 25.5:
+                          t = (x + y) / 128.0
+                          r = int(255*(1-t) + 217*t)
+                          g = int(204*(1-t) + 119*t)
+                          b = int(0*(1-t) + 6*t)
+                      if 19 <= x <= 44 and 16 <= y <= 48 and abs((x-32)+(y-32)*0.4) < 5:
+                          r, g, b = 255, 204, 0
                       raw.extend([r, g, b, 255])
                   else:
                       raw.extend([0, 0, 0, 0])
@@ -42,5 +44,5 @@ jobs:
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: proAi-Optimizer-v3-exe
+          name: proAi-Optimizer-Gold-exe
           path: proAi_Optimizer.exe

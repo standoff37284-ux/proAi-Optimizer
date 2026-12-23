@@ -1,16 +1,46 @@
-name: Build proAi Optimizer C++
+name: Build proAi Optimizer C++ v3
 on: [push]
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Generate App Icon
+        run: |
+          python -c "
+          import struct, zlib
+          w, h = 64, 64
+          raw = bytearray()
+          for y in range(h):
+              raw.append(0)
+              for x in range(w):
+                  dx, dy = x - 31.5, y - 31.5
+                  d = (dx*dx + dy*dy)**0.5
+                  if d <= 30:
+                      t = x / 64.0
+                      r = int(0*(1-t) + 168*t)
+                      g = int(240*(1-t) + 85*t)
+                      b = int(255*(1-t) + 247*t)
+                      if d > 26: r, g, b = 0, 240, 255
+                      if 18 <= x <= 45 and 16 <= y <= 48 and abs((x-32)+(y-32)*0.4) < 5: r, g, b = 255, 255, 255
+                      raw.extend([r, g, b, 255])
+                  else:
+                      raw.extend([0, 0, 0, 0])
+          def chunk(tag, data):
+              return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+          png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(bytes(raw))) + chunk(b'IEND', b'')
+          ico = struct.pack('<HHH', 0, 1, 1) + struct.pack('<BBBBHHII', 64, 64, 0, 0, 1, 32, len(png), 22) + png
+          open('app.ico', 'wb').write(ico)
+          "
+          echo '1 ICON "app.ico"' > app.rc
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
       - name: Compile C++ EXE
-        run: cl /O2 /EHsc /std:c++17 /utf-8 main.cpp /Fe:proAi_Optimizer.exe /link user32.lib gdi32.lib gdiplus.lib advapi32.lib shell32.lib ole32.lib psapi.lib iphlpapi.lib ws2_32.lib comdlg32.lib /MANIFEST:EMBED /MANIFESTUAC:"level='requireAdministrator' uiAccess='false'"
+        run: |
+          rc app.rc
+          cl /O2 /EHsc /std:c++17 /utf-8 main.cpp app.res /Fe:proAi_Optimizer.exe /link user32.lib gdi32.lib gdiplus.lib advapi32.lib shell32.lib ole32.lib psapi.lib iphlpapi.lib ws2_32.lib comdlg32.lib /MANIFEST:EMBED /MANIFESTUAC:"level='requireAdministrator' uiAccess='false'"
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: proAi-Optimizer-CPP-exe
+          name: proAi-Optimizer-v3-exe
           path: proAi_Optimizer.exe
